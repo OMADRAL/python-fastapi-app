@@ -20,3 +20,9 @@ def health():
 @app.get("/about")
 def about():
     return {"application": settings.APP_NAME}
+
+
+@app.get("/medicine")
+def get_medicine():
+    return {"message": "Medicine API is working"}
+
