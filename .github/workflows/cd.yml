@@ -137,6 +137,6 @@ jobs:
           echo "https://$(kubectl get route fastapi-route -n "$NAMESPACE" -o jsonpath='{.spec.host}')"
 
       - name: Automatic rollback on failure
-        if: false
+        if: failure()
         run: |
           kubectl rollout undo deployment/fastapi-deployment -n "$NAMESPACE"
