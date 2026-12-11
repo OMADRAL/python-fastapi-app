@@ -17,6 +17,9 @@ def test_health_ok():
     assert res.json() == {"ok": True}
 
 def test_medicine():
-    response = client.get("/medicine")
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    response = TestClient(app).get("/medicine")
     assert response.status_code == 200
     assert response.json() == {"message": "Medicine API is working"}
