@@ -24,7 +24,7 @@ jobs:
 
       - name: Generate short SHA
         id: meta
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+        run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Docker Hub login
         uses: docker/login-action@v3
@@ -53,9 +53,13 @@ jobs:
 
     env:
       TF_VAR_namespace_name: ${{ vars.OPENSHIFT_NAMESPACE }}
+      KUBE_NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}
+      KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_CONTENT }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -64,8 +68,9 @@ jobs:
       - name: Configure kubeconfig
         run: |
           mkdir -p ~/.kube
-          printf '%s' '${{ secrets.KUBECONFIG_CONTENT }}' > ~/.kube/config
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
           chmod 600 ~/.kube/config
+          test -s ~/.kube/config
 
       - name: Terraform Init
         run: terraform init
@@ -89,6 +94,7 @@ jobs:
 
     env:
       NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}
+      KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_CONTENT }}
 
     steps:
       - uses: actions/checkout@v4
@@ -98,7 +104,7 @@ jobs:
       - name: Configure kubeconfig
         run: |
           mkdir -p ~/.kube
-          printf '%s' '${{ secrets.KUBECONFIG_CONTENT }}' > ~/.kube/config
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
           chmod 600 ~/.kube/config
           test -s ~/.kube/config
           kubectl config current-context
@@ -129,3 +135,8 @@ jobs:
       - name: Display public URL
         run: |
           echo "https://$(kubectl get route fastapi-route -n "$NAMESPACE" -o jsonpath='{.spec.host}')"
+
+      - name: Automatic rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/fastapi-deployment -n "$NAMESPACE"
