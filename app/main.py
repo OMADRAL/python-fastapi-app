@@ -24,5 +24,5 @@ def about():
 
 @app.get("/medicine")
 def get_medicine():
-    return {"message": "Medicine API is working"}
+    return {"message": "Bonjour de Oumaima - version 2"}
 
