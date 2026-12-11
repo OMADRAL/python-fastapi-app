@@ -9,7 +9,7 @@ spec:
     kind: Service
     name: fastapi-service
   port:
-    targetPort: 80
+    targetPort: http
   tls:
     termination: edge
     insecureEdgeTerminationPolicy: Redirect
